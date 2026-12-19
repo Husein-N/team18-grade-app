@@ -55,9 +55,9 @@ streamlit run app.py              # opens http://localhost:8501
 
 | Member | Role in the project | Part of this app |
 |---|---|---|
-| [Zeinetula Ayan] | EDA Lead | Example students, input ranges |
-| [Huseinjon Norzoda] | Modelling Lead | Saved Pipeline model, model comparison, `check_model.py` |
-| [Yussupzhanov Nizhat] | Report & Presentation Lead | README, demo plan, app texts |
+| [Student A] | EDA Lead | Example students, input ranges |
+| [Student B] | Modelling Lead | Saved Pipeline model, model comparison, `check_model.py` |
+| [Student C] | Report & Presentation Lead | README, demo plan, app texts |
 
 ## Limitations
 
