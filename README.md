@@ -4,7 +4,7 @@
 
 A Streamlit web app that predicts a student's **final Portuguese grade (G3, 0–20)** from background and study habits, **before any period grades (G1, G2) are known**. It can be used early in the school year as a warning for students who may need extra help.
 
-**Live app:** https://grade-forecast.streamlit.app/  <!-- replace after deploying -->
+**Live app:** https://grade-forecast.streamlit.app/   <!-- replace after deploying -->
 
 ## Model
 
