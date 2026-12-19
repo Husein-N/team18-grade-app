@@ -33,6 +33,22 @@ with st.sidebar:
     st.caption("G1 and G2 (period grades) are not used, so the prediction can be made early in the year.")
     st.caption("Team 18 - Grade Predictors | Intro to ML")
 
+# ---------- model quality, on the main page so it is visible on phones too ----------
+with st.expander("How good is the model?"):
+    st.write("We compared 4 models on the same 127 test students "
+             "(5-fold cross-validation on the 507 training students):")
+    st.table(pd.DataFrame({
+        "Model": ["Linear Regression (baseline)", "KNN (k=11)", "Decision Tree (depth 3)", "SVR (rbf, C=1)"],
+        "RMSE": [2.45, 2.45, 2.57, 2.39],
+        "MAE": [1.96, 1.97, 2.09, 1.91],
+        "Test R²": [0.27, 0.27, 0.19, 0.30],
+        "CV R²": [0.29, 0.24, 0.26, 0.30],
+    }).set_index("Model"))
+    st.write("**SVR** had the best scores on every metric, so the app uses it. "
+             "But it is only slightly better than Linear Regression: the difference in CV R² "
+             "(0.30 vs 0.29) is smaller than the variation between folds. "
+             "Always predicting the average grade would give RMSE 2.86.")
+
 yes_no = {"Yes": 1, "No": 0}
 
 # ---------- main inputs (strongest effects in our analysis) ----------
@@ -45,6 +61,7 @@ with c1:
         "Weekly study time", [1, 2, 3, 4], index=1,
         format_func=lambda v: {1: "< 2 hours", 2: "2-5 hours", 3: "5-10 hours", 4: "> 10 hours"}[v])
     absences = st.number_input("Number of school absences", min_value=0, max_value=93, value=0)
+    schoolsup = st.radio("Extra school support", ["No", "Yes"], horizontal=True)
 with c2:
     school = st.selectbox("School", ["GP", "MS"],
                           format_func=lambda v: {"GP": "Gabriel Pereira (GP)", "MS": "Mousinho da Silveira (MS)"}[v])
@@ -71,7 +88,6 @@ with st.expander("More details (optional - defaults are the most common answers)
         traveltime = st.selectbox("Home to school travel", [1, 2, 3, 4],
                                   format_func=lambda v: {1: "< 15 min", 2: "15-30 min", 3: "30-60 min", 4: "> 1 hour"}[v])
     with d2:
-        schoolsup = st.radio("Extra school support", ["No", "Yes"], horizontal=True)
         famsup = st.radio("Family study support", ["Yes", "No"], horizontal=True)
         paid = st.radio("Paid extra classes", ["No", "Yes"], horizontal=True)
         activities = st.radio("Extra-curricular activities", ["No", "Yes"], horizontal=True)
@@ -84,7 +100,7 @@ with st.expander("More details (optional - defaults are the most common answers)
         health = st.slider("Health status (1 = very bad, 5 = very good)", 1, 5, 5)
 
 # ---------- prediction ----------
-if st.button("Predict", type="primary", use_container_width=True):
+if st.button("Predict", type="primary", width="stretch"):
     # one row with the same columns and the same feature engineering as in training
     X = pd.DataFrame([{
         "age": age, "Medu": medu, "Fedu": fedu, "traveltime": traveltime,
@@ -101,8 +117,8 @@ if st.button("Predict", type="primary", use_container_width=True):
     grade = float(np.clip(model.predict(X)[0], 0, 20))   # keep the result inside the 0-20 scale
 
     st.success(f"### Predicted final grade: {grade:.1f} / 20")
-    st.write(f"Typical error of the model is about ±2.4 points, so the real grade is likely "
-             f"between **{max(grade - 2.4, 0):.1f}** and **{min(grade + 2.4, 20):.1f}**.")
+    st.write(f"On average the model is off by about **1.9 points** (MAE), so the real grade "
+             f"is roughly between **{max(grade - 1.9, 0):.1f}** and **{min(grade + 1.9, 20):.1f}**.")
     if grade < 10:
         st.warning("Below 10 = risk of failing. This student may need extra support.")
     else:
